@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.openeq.app"
+    namespace = "com.powereq.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.openeq.app"
+        applicationId = "com.powereq.app"
         minSdk = 28
         targetSdk = 35
         versionCode = 1

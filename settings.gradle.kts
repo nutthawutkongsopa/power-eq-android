@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "OpenEQ"
+rootProject.name = "PowerEQ"
 include(":eq")

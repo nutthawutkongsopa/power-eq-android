@@ -1,4 +1,4 @@
-# Open EQ — system-wide equalizer for Android
+# Power EQ — system-wide equalizer for Android
 
 A free system-wide equalizer for Android (Kotlin + Jetpack Compose). It works with music players that announce their audio sessions, and has a global mode for the whole output. Every feature is unlocked; there is no premium tier.
 
@@ -27,8 +27,4 @@ Requires the Android SDK (platform 35) and JDK 17.
 See [MECHANICS.md](MECHANICS.md) for the filter formulas, ranges and defaults, and where each value comes from.
 
 ## Desktop preview
-The Rust project at the top level (`Cargo.toml`, `src/`) is a small desktop preview of the same equalizer. It uses the same filter math, curves, presets and controls, but doesn't process any audio:
-```
-cargo run                                   # open the preview
-cargo run -- --screenshot shot.png          # draw ~120 frames, save a picture, exit
-```
+A desktop preview of the same equalizer (Rust/egui, same curves, presets and controls, no audio) lives in [power-eq-desktop](https://github.com/nutthawutkongsopa/power-eq-desktop).

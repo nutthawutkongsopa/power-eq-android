@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Open EQ</string>
+    <string name="app_name">Power EQ</string>
     <string name="notif_channel">Equalizer</string>
     <string name="state_on">Equalizer on</string>
     <string name="state_off">Equalizer off</string>
