@@ -3,6 +3,7 @@ package com.openeq.app.service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -17,8 +18,16 @@ class SessionReceiver : BroadcastReceiver() {
             AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION -> EqService.ACTION_CLOSE
             else -> return
         }
-        if (action == EqService.ACTION_CLOSE && !EqService.running.value) return
-        EqService.start(context, action, intent)
+        // Android 12+ doesn't let a broadcast start a foreground service while the app is in the
+        // background, so hand the session to the running service directly, or keep it for later.
+        EqService.instance?.let { it.handleSessionIntent(intent); return }
+        val session = intent.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, AudioManager.ERROR)
+        if (session != AudioManager.ERROR) synchronized(EqService.pending) {
+            if (action == EqService.ACTION_OPEN)
+                EqService.pending[session] = intent.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME) ?: "player"
+            else EqService.pending.remove(session)
+        }
+        if (action == EqService.ACTION_OPEN) EqService.start(context, action, intent)
     }
 }
 

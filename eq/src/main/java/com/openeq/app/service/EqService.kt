@@ -16,6 +16,8 @@ import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.os.Build
+import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
 import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
@@ -34,14 +36,24 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Keeps the equalizer attached to players' audio sessions while music plays. */
 class EqService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val engine = EqEngine()
+    private val engine = EqEngine(
+        newSessionId = { am.generateAudioSessionId() },
+        outputRate = { am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000 },
+    )
+    /** Engine calls take hundreds of ms (one binder call per band), so they run off the main thread. */
+    private val engineThread = HandlerThread("eq-engine").apply { start() }
+    private val engineHandler = Handler(engineThread.looper)
+    private val enginePending = AtomicBoolean(false)
+    @Volatile private var wantedSessions: Set<Int> = emptySet()
     private lateinit var watcher: DeviceWatcher
     private lateinit var am: AudioManager
-    private val playerSessions = LinkedHashMap<Int, String>()
+    /** session id -> player package; read from the engine thread too. */
+    private val playerSessions = java.util.concurrent.ConcurrentHashMap<Int, String>()
     private var lastShown: Triple<String, Boolean, Boolean>? = null
 
     private val sessionReceiver = object : BroadcastReceiver() {
@@ -66,7 +78,12 @@ class EqService : Service() {
         }
         ContextCompat.registerReceiver(this, sessionReceiver, f, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, volumeReceiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"), ContextCompat.RECEIVER_EXPORTED)
+        synchronized(pending) {
+            playerSessions.putAll(pending)
+            pending.clear()
+        }
         updateVolume()
+        instance = this
         running.value = true
         scope.launch {
             EqStore.settings.collect { s -> onSettings(s) }
@@ -76,12 +93,28 @@ class EqService : Service() {
     private fun updateVolume() {
         val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         engine.volumeFraction = am.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
-        engine.apply(EqStore.settings.value)
+        scheduleEngine()
+    }
+
+    /**
+     * Brings the engine up to date with the latest settings. Requests that arrive while an update is
+     * running are merged into one, so a moving slider never builds a backlog.
+     */
+    private fun scheduleEngine() {
+        if (!enginePending.compareAndSet(false, true)) return
+        engineHandler.post {
+            enginePending.set(false)
+            val s = EqStore.settings.value
+            val wanted = wantedSessions
+            (engine.attachedSessions - wanted).forEach { engine.detach(it) }
+            (wanted - engine.attachedSessions).forEach { engine.attach(it, s) }
+            engine.apply(s)
+            attached.value = engine.attachedSessions.associateWith { playerSessions[it] ?: "Global output" }
+        }
     }
 
     private fun onSettings(s: EqSettings) {
         syncSessions(s)
-        engine.apply(s)
         // Only refresh the notification, widget and tile when what they show changes,
         // not on every slider movement (that would flood the phone's system UI).
         val shown = Triple(s.current.name + "|" + EqStore.activeDevice.value.label, s.enabled, s.modified)
@@ -97,13 +130,11 @@ class EqService : Service() {
 
     /** Global mode attaches to the output mix (session 0); otherwise to each player's session. */
     private fun syncSessions(s: EqSettings) {
-        val wanted = if (s.globalMode) setOf(0) else playerSessions.keys
-        (engine.attachedSessions - wanted).forEach { engine.detach(it) }
-        (wanted - engine.attachedSessions).forEach { engine.attach(it, s) }
-        attached.value = engine.attachedSessions.associateWith { playerSessions[it] ?: "Global output" }
+        wantedSessions = if (s.globalMode) setOf(0) else playerSessions.keys.toSet()
+        scheduleEngine()
     }
 
-    private fun handleSessionIntent(i: Intent) {
+    internal fun handleSessionIntent(i: Intent) {
         val session = i.getIntExtra(AudioEffect.EXTRA_AUDIO_SESSION, AudioManager.ERROR)
         if (session == AudioManager.ERROR) return
         val pkg = i.getStringExtra(AudioEffect.EXTRA_PACKAGE_NAME) ?: "player"
@@ -126,12 +157,14 @@ class EqService : Service() {
 
     override fun onDestroy() {
         running.value = false
+        instance = null
         scope.cancel()
         runCatching { unregisterReceiver(sessionReceiver) }
         runCatching { unregisterReceiver(volumeReceiver) }
         watcher.stop()
         Spectrum.stop()
-        engine.releaseAll()
+        engineHandler.post { engine.releaseAll() }
+        engineThread.quitSafely()
         attached.value = emptyMap()
         super.onDestroy()
     }
@@ -178,13 +211,17 @@ class EqService : Service() {
         const val ACTION_CLOSE = "com.openeq.app.CLOSE_SESSION"
 
         val running = MutableStateFlow(false)
+        /** The running service, so broadcasts can reach it without starting a service from the background. */
+        @Volatile internal var instance: EqService? = null
+        /** Sessions announced while the service couldn't be started; picked up when it starts. */
+        internal val pending = LinkedHashMap<Int, String>()
         /** session id -> player package */
         val attached = MutableStateFlow<Map<Int, String>>(emptyMap())
 
         fun start(ctx: Context, action: String? = null, extras: Intent? = null) {
             val i = Intent(ctx, EqService::class.java).setAction(action)
             extras?.extras?.let { i.putExtras(it) }
-            runCatching { ContextCompat.startForegroundService(ctx, i) }
+            runCatching { ContextCompat.startForegroundService(ctx, i) }.onFailure { android.util.Log.w(EqEngine.TAG, "cannot start the service now", it) }
         }
     }
 }

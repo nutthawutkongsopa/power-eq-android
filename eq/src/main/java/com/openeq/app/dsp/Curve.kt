@@ -13,8 +13,13 @@ class EvalBand(val c: Coefs, val gainDb: Double, val type: Int, private val sile
     private fun raw(f: Double) = Biquad.responseDb(c, gainDb, f, Curve.RATE)
     fun db(f: Double) = if (silent) 0.0 else raw(f)
 
-    /** 0..1 shape used by the Envelope overlap mode. */
+    /**
+     * 0..1 shape used by the Envelope overlap mode. A band at 0 dB has no shape: otherwise flat
+     * neighbours dilute a single raised band (measured on the original: one +5.9 dB graphic band
+     * gives exactly gain x |H|, not a third of it).
+     */
     fun shape(f: Double): Double = when {
+        abs(gainDb) <= 1e-9 -> 0.0
         !c.gainIncluded -> Biquad.magnitude(c, f, Curve.RATE)
         type == FilterType.BAND_PASS_APO -> 0.0
         abs(gainDb) > 1e-9 -> (raw(f) / gainDb).coerceIn(0.0, 1.0)

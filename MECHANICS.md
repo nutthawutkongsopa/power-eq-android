@@ -81,7 +81,11 @@ Parametric built-ins from the same method:
 - Android `DynamicsProcessing`, variant 0, 2 channels, pre-EQ + MBC + limiter, per-channel input gain, preferred frame duration = block size.
 - Priority 1337 (`tc0` created with 1337).
 - EQ stage band count, `qd0.<init>()V`: default pipeline mode = 300 bands, or 450 with increased accuracy; AIDL mode 1 = 256/381; AIDL mode 2 = 64. Pipeline probe 300 (`n80.B(Context)V`).
-- Frame duration `qd0.у`: 10 ms only in AIDL mode 2, otherwise 0 (= system default). This app's Block Size default is "Auto".
+- Frame duration (`qd0.К`): block size in samples (`peq_blocksize`, default 4096; `peq_blocksize_hires` 8192 above 48 kHz) × 1000 / rate. This app's Block Size "Auto" = 4096 samples. FFT size = next power of two of rate × frame (8 .. 16384, `h7.B(IF)I`).
+- Band edges (`qd0.B(I[F)V`, `qd0.В(IDD)I`): with bin = rate / FFT size, the first k+1 edges are (i + 0.1) × bin (one FFT bin per band), the rest log-spaced from k × bin up to min(20000, rate/2 − bin), the last edge rate/2. k is the largest count for which the log part still fits the band budget. Each band's gain is the curve averaged over the bins it holds.
+- AIDL effect engines (Android 14+) cap a stage at 128 bands. This app then splits the curve over pre-EQ (low half) and post-EQ (high half), 254 bands in total; the stage cap is probed once on a throwaway session, as the original's `DetectPipelineNewModel` does.
+- Measured on a vivo V2511 (Android 16, AIDL) with a stepped-sine meter on the output mix: 10-band graphic bands (31 Hz .. 4 kHz, +6 dB each) and Bass / Treble (Bass 60 Hz Q 0.8, Treble 10 kHz Q 0.6) match the original within ±0.25 dB. The original also lowers the whole output by 6 dB; this app doesn't (yet).
+- Some engines run the MBC stage even when it's disabled, so an "off" compressor is sent as neutral bands (ratio 1, no gate, 0 dB gains).
 - Limiter (`qd0.<init>()V`): attack 1e-6 ms, release 75 ms, ratio 768 (default pipeline; 50 in AIDL modes), threshold 0 dB, post gain 0. A second profile uses release 175 ms and threshold −3.5 dB.
 - EQ band gains within ±0.005 dB are sent as 0 (`qd0.о(D,EqBand,EqBand,FFF)V`).
 - Compressor = 2-band MBC (`qd0.P()V`): band 0 ends at the compressor Frequency, band 1 covers the rest, and both get the same parameters when the compressor is on.
