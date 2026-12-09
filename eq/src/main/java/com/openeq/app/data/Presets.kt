@@ -118,10 +118,17 @@ object BuiltInPresets {
         Preset(-119, "Tone: Lows", PresetKind.BUILT_IN, parametric = true, bassDb = 8f / 15f * Limits.BASS_MAX_DB),
         Preset(-120, "Tone: Highs", PresetKind.BUILT_IN, parametric = true, trebleDb = 6f),
         Preset(-121, "Tone: Lows & Highs", PresetKind.BUILT_IN, parametric = true, bassDb = 8f / 15f * Limits.BASS_MAX_DB, trebleDb = 6f),
-        // Voice: bands are built by a helper not decoded yet -> estimated.
+        // Middle and Voice: bands from the original's band helper (hm0.invoke cases 0 and 1).
+        Preset(-112, "Middle (Parametric)", PresetKind.BUILT_IN, parametric = true, bands = listOf(
+            EqBand(FilterType.BAND_PASS, 1500, 0.72f, 9f),
+            EqBand(FilterType.LOW_SHELF, 200, 1.01f, -3.8f),
+            EqBand(FilterType.HIGH_SHELF, 12000, 0.6f, -5.4f),
+        )),
         Preset(-122, "Voice", PresetKind.BUILT_IN, parametric = true, bands = listOf(
-            EqBand(FilterType.PEAKING, 200, 0.8f, -3f),
-            EqBand(FilterType.PEAKING, 2500, 1.0f, 5f),
+            EqBand(FilterType.BAND_PASS, 505, 1.32f, 3f),
+            EqBand(FilterType.BAND_PASS, 1450, 1.022f, 6f),
+            EqBand(FilterType.LOW_PASS, 56, 1.05f, -12.9f),
+            EqBand(FilterType.HIGH_PASS, 8500, 0.83f, -5.9f),
         )),
     )
 

@@ -68,7 +68,8 @@ Parametric built-ins from the same method:
 - Soft Bass: Low Shelf 131 Hz +6.3 dB Q 0.97
 - Clarity: HP 3350 Hz +6.0 dB Q 1.25
 - Tone Lows / Tone Highs / Tone Lows & Highs: bass knob 8/15 (12 dB) and/or treble knob 6 dB
-- **Estimated:** Voice. Its bands, and a second "Middle", are built by a helper lambda (`hm0`) that wasn't decoded.
+- Middle (parametric), from `hm0.invoke` case 0: Band Pass 1500 Hz +9 dB Q 0.72; Low Shelf 200 Hz −3.8 dB Q 1.01; High Shelf 12000 Hz −5.4 dB Q 0.6
+- Voice, from `hm0.invoke` case 1: Band Pass 505 Hz +3 dB Q 1.32; Band Pass 1450 Hz +6 dB Q 1.022; Low Pass 56 Hz −12.9 dB Q 1.05; High Pass 8500 Hz −5.9 dB Q 0.83
 
 ## AutoEq / EqualizerAPO import — `hb.e0`, `hb.S(String,II)I`
 - `Preamp:` line, then `Filter n: ON <code> Fc <Hz> Gain <dB> Q <q>`.
@@ -79,10 +80,12 @@ Parametric built-ins from the same method:
 ## Audio pipeline — `pd0.р(ILjava/lang/String;)V` ("PeqPipelineImpl")
 - Android `DynamicsProcessing`, variant 0, 2 channels, pre-EQ + MBC + limiter, per-channel input gain, preferred frame duration = block size.
 - Priority 1337 (`tc0` created with 1337).
-- Pipeline probe uses 300 EQ bands (`n80.B(Context)V`). This app uses 300 in "Increased accuracy" mode and **128 otherwise (estimated)**.
-- Block size default 10 ms (`qd0.<init>` constant 10.0). **Estimated** that this constant is the frame duration.
-- Limiter: attack 1e-6 ms, release 75 ms (a second profile uses 175 ms) — `qd0.<init>()V`. **Estimated:** ratio 10 and threshold default 0 dB.
-- MBC band defaults: attack 1 ms, release 60 ms, ratio 1, threshold 0, knee 0, noise gate −200 dB, expander 1 — `tc0.<init>`. **Estimated:** the compressor screen defaults (threshold −20 dB, ratio 4).
+- EQ stage band count, `qd0.<init>()V`: default pipeline mode = 300 bands, or 450 with increased accuracy; AIDL mode 1 = 256/381; AIDL mode 2 = 64. Pipeline probe 300 (`n80.B(Context)V`).
+- Frame duration `qd0.у`: 10 ms only in AIDL mode 2, otherwise 0 (= system default). This app's Block Size default is "Auto".
+- Limiter (`qd0.<init>()V`): attack 1e-6 ms, release 75 ms, ratio 768 (default pipeline; 50 in AIDL modes), threshold 0 dB, post gain 0. A second profile uses release 175 ms and threshold −3.5 dB.
+- EQ band gains within ±0.005 dB are sent as 0 (`qd0.о(D,EqBand,EqBand,FFF)V`).
+- Compressor = 2-band MBC (`qd0.P()V`): band 0 ends at the compressor Frequency, band 1 covers the rest, and both get the same parameters when the compressor is on.
+- Compressor parameter table (`qc0.<clinit>`, min / max / default): Attack 1 / 120 / 2.5 ms; Release 1 / 500 / 17 ms; Knee 0 / 20 / 4 dB; Ratio 1 / 10 / 8.7; Expand Ratio 1 / 10 / 1; Threshold −90 / 0 / −50 dB; Noise Gate −90 / 0 / −90 dB; Pre-gain 0 / 45 / 0 dB; Gain 0 / 45 / 35 dB; Frequency up to 20000 Hz (default 20000).
 - Visualizer capture size 1024 (`pd0.р`).
 - Sample-rate sanity range 44100..384000 (`pd0.р`).
 

@@ -161,18 +161,24 @@ data class EqSettings(
     val balance: Float = 0f,
     val limiterThresholdDb: Float = 0f,
     val limiterReleaseMs: Float = 75f,
-    val comprThresholdDb: Float = -20f,
-    val comprRatio: Float = 4f,
-    val comprAttackMs: Float = 1f,
-    val comprReleaseMs: Float = 60f,
-    val comprKneeDb: Float = 0f,
-    val comprMakeupDb: Float = 0f,
+    // Compressor defaults/ranges from the original's parameter table (qc0.<clinit>).
+    val comprThresholdDb: Float = -50f,
+    val comprRatio: Float = 8.7f,
+    val comprAttackMs: Float = 2.5f,
+    val comprReleaseMs: Float = 17f,
+    val comprKneeDb: Float = 4f,
+    val comprMakeupDb: Float = 35f,
+    val comprExpandRatio: Float = 1f,
+    val comprNoiseGateDb: Float = -90f,
+    val comprPreGainDb: Float = 0f,
+    val comprFreqHz: Float = 20000f,
     // reverb
     val reverbPreset: Int = 0,
     val reverb: ReverbParams = ReverbPresets.list[0].second,
     // engine / ui
     val increasedAccuracy: Boolean = false,
-    val blockSizeMs: Float = 10f,
+    /** 0 = Auto (system default frame duration), as in the original's default pipeline mode. */
+    val blockSizeMs: Float = 0f,
     val smoothGains: Boolean = true,
     /** 0 hidden, 1 dB, 2 % */
     val labels: Int = 1,
@@ -194,6 +200,7 @@ data class EqSettings(
         put("bal", balance.toDouble()); put("lt", limiterThresholdDb.toDouble()); put("lr", limiterReleaseMs.toDouble())
         put("ct", comprThresholdDb.toDouble()); put("cr", comprRatio.toDouble()); put("ca", comprAttackMs.toDouble())
         put("crl", comprReleaseMs.toDouble()); put("ck", comprKneeDb.toDouble()); put("cm", comprMakeupDb.toDouble())
+        put("ce", comprExpandRatio.toDouble()); put("cn", comprNoiseGateDb.toDouble()); put("cp", comprPreGainDb.toDouble()); put("cf", comprFreqHz.toDouble())
         put("rp", reverbPreset); put("reverb", reverb.toJson())
         put("acc", increasedAccuracy); put("bs", blockSizeMs.toDouble()); put("smooth", smoothGains)
         put("labels", labels); put("theme", theme); put("accent", accent); put("autosave", autosave)
@@ -219,6 +226,8 @@ data class EqSettings(
                 balance = f("bal", 0f), limiterThresholdDb = f("lt", d.limiterThresholdDb), limiterReleaseMs = f("lr", d.limiterReleaseMs),
                 comprThresholdDb = f("ct", d.comprThresholdDb), comprRatio = f("cr", d.comprRatio), comprAttackMs = f("ca", d.comprAttackMs),
                 comprReleaseMs = f("crl", d.comprReleaseMs), comprKneeDb = f("ck", d.comprKneeDb), comprMakeupDb = f("cm", d.comprMakeupDb),
+                comprExpandRatio = f("ce", d.comprExpandRatio), comprNoiseGateDb = f("cn", d.comprNoiseGateDb),
+                comprPreGainDb = f("cp", d.comprPreGainDb), comprFreqHz = f("cf", d.comprFreqHz),
                 reverbPreset = o.optInt("rp", 0), reverb = ReverbParams.fromJson(o.optJSONObject("reverb")),
                 increasedAccuracy = o.optBoolean("acc", false), blockSizeMs = f("bs", d.blockSizeMs),
                 smoothGains = o.optBoolean("smooth", true), labels = o.optInt("labels", 1), theme = o.optInt("theme", 1),

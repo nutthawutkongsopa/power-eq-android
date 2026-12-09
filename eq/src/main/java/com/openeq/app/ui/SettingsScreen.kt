@@ -67,7 +67,7 @@ fun SettingsScreen(onBack: () -> Unit) {
 
             SectionTitle("Engine")
             SwitchRow("Increased accuracy", s.increasedAccuracy, "Uses more bands to improve frequency-response accuracy") { v -> EqStore.update { it.copy(increasedAccuracy = v) } }
-            SliderRow("Block size", s.blockSizeMs, 2f..40f, "%.0f ms".format(s.blockSizeMs), { v -> EqStore.update { it.copy(blockSizeMs = v.roundToInt().toFloat()) } })
+            SliderRow("Block size", s.blockSizeMs, 0f..40f, if (s.blockSizeMs < 1f) "Auto" else "%.0f ms".format(s.blockSizeMs), { v -> EqStore.update { it.copy(blockSizeMs = v.roundToInt().toFloat()) } })
             Text("Larger block increases frequency resolution, but also CPU usage and latency. Reduce if audio skips.",
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f))
             SwitchRow("Smooth equalizer/tone gains", s.smoothGains, "Reduce gains near maximum volume to avoid overloading") { v -> EqStore.update { it.copy(smoothGains = v) } }

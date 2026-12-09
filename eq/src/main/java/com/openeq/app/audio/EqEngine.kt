@@ -24,6 +24,9 @@ class EqEngine {
 
     val attachedSessions: Set<Int> get() = sessions.keys
 
+    /** Gains within +-0.005 dB are sent as exactly 0 (qd0.о). */
+    private fun g(v: Double): Float = if (v > -0.005 && v < 0.005) 0f else v.toFloat().coerceIn(MIN_DB, MAX_DB)
+
     private fun bandCount(s: EqSettings) = if (s.increasedAccuracy) BANDS_ACCURATE else BANDS_NORMAL
 
     /** Upper edges of the EQ stage bands, log-spaced up to the 24 kHz graph limit. */
@@ -40,14 +43,14 @@ class EqEngine {
             val eq = DynamicsProcessing.Eq(true, true, n)
             val cut = cutoffs(n)
             for (i in 0 until n) eq.setBand(i, DynamicsProcessing.EqBand(true, cut[i], 0f))
-            val mbc = DynamicsProcessing.Mbc(true, s.compressorEnabled, 1)
-            mbc.setBand(0, mbcBand(s))
-            val cfg = DynamicsProcessing.Config.Builder(
+            val cfgB = DynamicsProcessing.Config.Builder(
                 DynamicsProcessing.VARIANT_FAVOR_FREQUENCY_RESOLUTION, CHANNELS,
-                true, n, true, 1, false, 0, true,
-            ).setPreferredFrameDuration(s.blockSizeMs)
+                true, n, true, MBC_BANDS, false, 0, true,
+            )
+            if (s.blockSizeMs > 0f) cfgB.setPreferredFrameDuration(s.blockSizeMs)
+            val cfg = cfgB
                 .setPreEqAllChannelsTo(eq)
-                .setMbcAllChannelsTo(mbc)
+                .setMbcAllChannelsTo(mbc(s))
                 .setLimiterAllChannelsTo(limiter(s))
                 .build()
             val dp = DynamicsProcessing(PRIORITY, session, cfg)
@@ -89,10 +92,19 @@ class EqEngine {
         true, s.limiterEnabled, 0, LIMITER_ATTACK_MS, s.limiterReleaseMs, LIMITER_RATIO, s.limiterThresholdDb, 0f,
     )
 
-    private fun mbcBand(s: EqSettings) = DynamicsProcessing.MbcBand(
-        true, Curve.F_MAX.toFloat(), s.comprAttackMs, s.comprReleaseMs, s.comprRatio, s.comprThresholdDb,
-        s.comprKneeDb, -200f, 1f, 0f, s.comprMakeupDb,
+    /**
+     * Two-band MBC as in the original (qd0.P): band 0 ends at the compressor Frequency, band 1 covers the
+     * rest; when the compressor is on both bands get the same parameters.
+     */
+    private fun mbcBand(s: EqSettings, cutoff: Float) = DynamicsProcessing.MbcBand(
+        true, cutoff, s.comprAttackMs, s.comprReleaseMs, s.comprRatio, s.comprThresholdDb,
+        s.comprKneeDb, s.comprNoiseGateDb, s.comprExpandRatio, s.comprPreGainDb, s.comprMakeupDb,
     )
+
+    private fun mbc(s: EqSettings) = DynamicsProcessing.Mbc(true, s.compressorEnabled, MBC_BANDS).also {
+        it.setBand(0, mbcBand(s, s.comprFreqHz.coerceIn(20f, 20000f)))
+        it.setBand(1, mbcBand(s, Curve.F_MAX.toFloat()))
+    }
 
     private fun apply(fx: SessionFx, s: EqSettings, force: Boolean) {
         try {
@@ -108,8 +120,8 @@ class EqEngine {
             val left = Curve.curveDb(s, centres, 0)
             val right = Curve.curveDb(s, centres, 1)
             for (i in 0 until n) {
-                dp.setPreEqBandByChannelIndex(0, i, DynamicsProcessing.EqBand(true, cut[i], left[i].toFloat().coerceIn(MIN_DB, MAX_DB)))
-                dp.setPreEqBandByChannelIndex(1, i, DynamicsProcessing.EqBand(true, cut[i], right[i].toFloat().coerceIn(MIN_DB, MAX_DB)))
+                dp.setPreEqBandByChannelIndex(0, i, DynamicsProcessing.EqBand(true, cut[i], g(left[i])))
+                dp.setPreEqBandByChannelIndex(1, i, DynamicsProcessing.EqBand(true, cut[i], g(right[i])))
             }
             // Preamp, balance and the optional "smooth gains" headroom go to the input gain.
             var pre = s.current.preampDb
@@ -123,7 +135,7 @@ class EqEngine {
             dp.setInputGainbyChannel(0, pre + lAtt)
             dp.setInputGainbyChannel(1, pre + rAtt)
             dp.setLimiterAllChannelsTo(limiter(s))
-            dp.setMbcAllChannelsTo(DynamicsProcessing.Mbc(true, s.compressorEnabled, 1).also { it.setBand(0, mbcBand(s)) })
+            dp.setMbcAllChannelsTo(mbc(s))
             applyReverb(fx, s)
         } catch (t: Throwable) {
             Log.e(TAG, "apply session=${fx.session} failed", t)
@@ -168,11 +180,13 @@ class EqEngine {
         const val CHANNELS = 2
         /** The original creates its DynamicsProcessing with priority 1337. */
         const val PRIORITY = 1337
-        /** The original probes 300 EQ bands; normal mode uses fewer (estimated). */
-        const val BANDS_ACCURATE = 300
-        const val BANDS_NORMAL = 128
+        /** EQ stage band counts of the original's default pipeline: 300, or 450 with increased accuracy (qd0.<init>). */
+        const val BANDS_ACCURATE = 450
+        const val BANDS_NORMAL = 300
+        const val MBC_BANDS = 2
         const val LIMITER_ATTACK_MS = 0.000001f
-        const val LIMITER_RATIO = 10f
+        /** Limiter ratio 768 in the default pipeline mode (qd0.<init>), i.e. a hard ceiling. */
+        const val LIMITER_RATIO = 768f
         const val MIN_DB = -60f
         const val MAX_DB = 30f
     }

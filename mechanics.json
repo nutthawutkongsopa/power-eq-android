@@ -263,35 +263,10 @@
    "source": "kk0.s"
   },
   {
-   "name": "Voice preset bands",
-   "group": "presets",
-   "value": "peak 200 Hz -3 dB, peak 2500 Hz +5 dB",
-   "estimated": true
-  },
-  {
    "name": "DynamicsProcessing priority",
    "group": "engine",
    "value": 1337,
    "source": "pd0.\u0440 -> tc0(1337,...)"
-  },
-  {
-   "name": "EQ bands increased accuracy",
-   "group": "engine",
-   "value": 300,
-   "source": "n80.B(Context)V"
-  },
-  {
-   "name": "EQ bands normal",
-   "group": "engine",
-   "value": 128,
-   "estimated": true
-  },
-  {
-   "name": "block size default",
-   "group": "engine",
-   "value": 10,
-   "unit": "ms",
-   "estimated": true
   },
   {
    "name": "limiter attack",
@@ -308,43 +283,10 @@
    "source": "qd0.<init>()V Limiter ctor"
   },
   {
-   "name": "limiter ratio",
-   "group": "engine",
-   "value": 10,
-   "estimated": true
-  },
-  {
    "name": "limiter threshold default",
    "group": "engine",
    "value": 0,
    "unit": "dB",
-   "estimated": true
-  },
-  {
-   "name": "compressor attack default",
-   "group": "engine",
-   "value": 1,
-   "unit": "ms",
-   "source": "tc0.<init> MbcBand ctor"
-  },
-  {
-   "name": "compressor release default",
-   "group": "engine",
-   "value": 60,
-   "unit": "ms",
-   "source": "tc0.<init> MbcBand ctor"
-  },
-  {
-   "name": "compressor threshold default",
-   "group": "engine",
-   "value": -20,
-   "unit": "dB",
-   "estimated": true
-  },
-  {
-   "name": "compressor ratio default",
-   "group": "engine",
-   "value": 4,
    "estimated": true
   },
   {
@@ -370,6 +312,123 @@
    "group": "volume",
    "value": "20*log10(1-|b|) on the opposite side",
    "estimated": true
+  },
+  {
+   "name": "EQ bands normal",
+   "group": "engine",
+   "value": 300,
+   "source": "qd0.<init>()V"
+  },
+  {
+   "name": "EQ bands increased accuracy",
+   "group": "engine",
+   "value": 450,
+   "source": "qd0.<init>()V"
+  },
+  {
+   "name": "block size default",
+   "group": "engine",
+   "value": "auto (0)",
+   "source": "qd0.<init>()V field \u0443"
+  },
+  {
+   "name": "limiter ratio",
+   "group": "engine",
+   "value": 768,
+   "source": "qd0.<init>()V Limiter ctor"
+  },
+  {
+   "name": "EQ gain dead zone",
+   "group": "engine",
+   "value": 0.005,
+   "source": "qd0.\u043e(D,EqBand,EqBand,FFF)V",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor bands",
+   "group": "compressor",
+   "value": 2,
+   "source": "qd0.P()V"
+  },
+  {
+   "name": "compressor attack default",
+   "group": "compressor",
+   "value": 2.5,
+   "source": "qc0.<clinit> tf table",
+   "unit": "ms"
+  },
+  {
+   "name": "compressor release default",
+   "group": "compressor",
+   "value": 17,
+   "source": "qc0.<clinit> tf table",
+   "unit": "ms"
+  },
+  {
+   "name": "compressor knee default",
+   "group": "compressor",
+   "value": 4,
+   "source": "qc0.<clinit> tf table",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor ratio default",
+   "group": "compressor",
+   "value": 8.7,
+   "source": "qc0.<clinit> tf table"
+  },
+  {
+   "name": "compressor expand ratio default",
+   "group": "compressor",
+   "value": 1,
+   "source": "qc0.<clinit> tf table"
+  },
+  {
+   "name": "compressor threshold default",
+   "group": "compressor",
+   "value": -50,
+   "source": "qc0.<clinit> tf table",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor noise gate default",
+   "group": "compressor",
+   "value": -90,
+   "source": "qc0.<clinit> tf table",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor pre-gain default",
+   "group": "compressor",
+   "value": 0,
+   "source": "qc0.<clinit> tf table",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor gain default",
+   "group": "compressor",
+   "value": 35,
+   "source": "qc0.<clinit> tf table",
+   "unit": "dB"
+  },
+  {
+   "name": "compressor frequency default",
+   "group": "compressor",
+   "value": 20000,
+   "source": "qc0.<clinit> tf table",
+   "unit": "Hz"
+  },
+  {
+   "name": "Voice preset bands",
+   "group": "presets",
+   "value": "BP 505Hz +3 Q1.32; BP 1450Hz +6 Q1.022; LP 56Hz -12.9 Q1.05; HP 8500Hz -5.9 Q0.83",
+   "source": "hm0.invoke case 1"
+  },
+  {
+   "name": "Middle parametric preset bands",
+   "group": "presets",
+   "value": "BP 1500Hz +9 Q0.72; LS 200Hz -3.8 Q1.01; HS 12000Hz -5.4 Q0.6",
+   "source": "hm0.invoke case 0"
   }
  ]
 }

@@ -249,12 +249,18 @@ private fun VolumeTab(s: EqSettings) {
         SectionTitle("Compressor")
         SwitchRow("Dynamic range compression", s.compressorEnabled) { v -> EqStore.update { it.copy(compressorEnabled = v) } }
         val e = s.compressorEnabled
-        SliderRow("Threshold", s.comprThresholdDb, -60f..0f, "%.1f dB".format(s.comprThresholdDb), { v -> EqStore.update { it.copy(comprThresholdDb = v) } }, enabled = e)
-        SliderRow("Ratio", s.comprRatio, 1f..20f, "%.1f:1".format(s.comprRatio), { v -> EqStore.update { it.copy(comprRatio = v) } }, enabled = e)
-        SliderRow("Attack", s.comprAttackMs, 0.1f..200f, "%.1f ms".format(s.comprAttackMs), { v -> EqStore.update { it.copy(comprAttackMs = v) } }, enabled = e)
-        SliderRow("Release", s.comprReleaseMs, 1f..1000f, "${s.comprReleaseMs.roundToInt()} ms", { v -> EqStore.update { it.copy(comprReleaseMs = v) } }, enabled = e)
+        SliderRow("Threshold", s.comprThresholdDb, -90f..0f, "%.1f dB".format(s.comprThresholdDb), { v -> EqStore.update { it.copy(comprThresholdDb = v) } }, enabled = e)
+        SliderRow("Ratio", s.comprRatio, 1f..10f, "%.1f:1".format(s.comprRatio), { v -> EqStore.update { it.copy(comprRatio = v) } }, enabled = e)
+        SliderRow("Attack", s.comprAttackMs, 1f..120f, "%.1f ms".format(s.comprAttackMs), { v -> EqStore.update { it.copy(comprAttackMs = v) } }, enabled = e)
+        SliderRow("Release", s.comprReleaseMs, 1f..500f, "${s.comprReleaseMs.roundToInt()} ms", { v -> EqStore.update { it.copy(comprReleaseMs = v) } }, enabled = e)
         SliderRow("Knee", s.comprKneeDb, 0f..20f, "%.1f dB".format(s.comprKneeDb), { v -> EqStore.update { it.copy(comprKneeDb = v) } }, enabled = e)
-        SliderRow("Makeup gain", s.comprMakeupDb, 0f..20f, "%.1f dB".format(s.comprMakeupDb), { v -> EqStore.update { it.copy(comprMakeupDb = v) } }, enabled = e)
+        SliderRow("Expand Ratio", s.comprExpandRatio, 1f..10f, "%.1f:1".format(s.comprExpandRatio), { v -> EqStore.update { it.copy(comprExpandRatio = v) } }, enabled = e)
+        SliderRow("Noise Gate", s.comprNoiseGateDb, -90f..0f, "%.0f dB".format(s.comprNoiseGateDb), { v -> EqStore.update { it.copy(comprNoiseGateDb = v) } }, enabled = e)
+        SliderRow("Pre-gain", s.comprPreGainDb, 0f..45f, "%.1f dB".format(s.comprPreGainDb), { v -> EqStore.update { it.copy(comprPreGainDb = v) } }, enabled = e)
+        SliderRow("Gain", s.comprMakeupDb, 0f..45f, "%.1f dB".format(s.comprMakeupDb), { v -> EqStore.update { it.copy(comprMakeupDb = v) } }, enabled = e)
+        SliderRow("Frequency", s.comprFreqHz, 20f..20000f, "${s.comprFreqHz.roundToInt()} Hz", { v -> EqStore.update { it.copy(comprFreqHz = v.roundToInt().toFloat()) } }, enabled = e)
+        TextButtonRow { EqStore.update { it.copy(comprThresholdDb = -50f, comprRatio = 8.7f, comprAttackMs = 2.5f, comprReleaseMs = 17f, comprKneeDb = 4f,
+            comprMakeupDb = 35f, comprExpandRatio = 1f, comprNoiseGateDb = -90f, comprPreGainDb = 0f, comprFreqHz = 20000f) } }
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -281,6 +287,11 @@ private fun ReverbTab(s: EqSettings) {
         Text("Reverb uses the phone's built-in reverb effect; some phones don't support it per player.",
             fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f), modifier = Modifier.padding(vertical = 8.dp))
     }
+}
+
+@Composable
+private fun TextButtonRow(onRestore: () -> Unit) {
+    TextButton(onClick = onRestore) { Text("Restore defaults") }
 }
 
 @Composable
