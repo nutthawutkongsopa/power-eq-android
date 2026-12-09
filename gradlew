@@ -118,6 +118,24 @@ esac
 CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
 
 
+# If no JDK is configured, look for a JDK 17+ in the usual Android install places.
+if [ -z "$JAVA_HOME" ] && ! command -v java >/dev/null 2>&1 ; then
+    for candidate in \
+        "$HOME/Android/jdk17" \
+        "$HOME/android-studio/jbr" \
+        "/opt/android-studio/jbr" \
+        "/snap/android-studio/current/jbr" \
+        "/usr/lib/jvm/java-17-openjdk-amd64" \
+        "/usr/lib/jvm/java-21-openjdk-amd64" \
+        "$HOME/.config/craft-anything/engines/jdk"/jdk-* ; do
+        if [ -x "$candidate/bin/java" ] ; then
+            JAVA_HOME=$candidate
+            export JAVA_HOME
+            break
+        fi
+    done
+fi
+
 # Determine the Java command to use to start the JVM.
 if [ -n "$JAVA_HOME" ] ; then
     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then
