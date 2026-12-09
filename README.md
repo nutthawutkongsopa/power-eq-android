@@ -25,3 +25,11 @@ Requires the Android SDK (platform 35) and JDK 17.
 
 ## How it works
 See [MECHANICS.md](MECHANICS.md) for the filter formulas, ranges and defaults, and where each value comes from.
+
+## Desktop preview
+`desktop/` is a small desktop preview of the same equalizer: the same curves, presets and controls, with no audio processing. It is built into `build/libs/openeq-desktop.jar`:
+```
+./gradlew assemble
+java -jar build/libs/openeq-desktop.jar                           # open the preview
+java -jar build/libs/openeq-desktop.jar --screenshot shot.png     # save a picture and exit
+```
