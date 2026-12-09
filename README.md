@@ -26,5 +26,5 @@ Requires the Android SDK (platform 35) and JDK 17.
 ## How it works
 See [MECHANICS.md](MECHANICS.md) for the filter formulas, ranges and defaults, and where each value comes from.
 
-## Desktop preview
-A desktop preview of the same equalizer (Rust/egui, same curves, presets and controls, no audio) lives in [power-eq-desktop](https://github.com/nutthawutkongsopa/power-eq-desktop).
+## Desktop
+A system-wide desktop version for Linux (PipeWire/PulseAudio) and Windows (VB-Cable) lives in [power-eq-desktop](https://github.com/nutthawutkongsopa/power-eq-desktop). It uses the same curve, band layout and processing formulas as this app.
