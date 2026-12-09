@@ -27,9 +27,8 @@ Requires the Android SDK (platform 35) and JDK 17.
 See [MECHANICS.md](MECHANICS.md) for the filter formulas, ranges and defaults, and where each value comes from.
 
 ## Desktop preview
-`desktop/` is a small desktop preview of the same equalizer: the same curves, presets and controls, with no audio processing. It is built into `build/libs/openeq-desktop.jar`:
+The Rust project at the top level (`Cargo.toml`, `src/`) is a small desktop preview of the same equalizer. It uses the same filter math, curves, presets and controls, but doesn't process any audio:
 ```
-./gradlew assemble
-java -jar build/libs/openeq-desktop.jar                           # open the preview
-java -jar build/libs/openeq-desktop.jar --screenshot shot.png     # save a picture and exit
+cargo run                                   # open the preview
+cargo run -- --screenshot shot.png          # draw ~120 frames, save a picture, exit
 ```

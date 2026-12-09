@@ -14,4 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "OpenEQ"
 include(":eq")
-include(":desktop")
