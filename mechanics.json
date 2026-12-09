@@ -1,0 +1,375 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "band types",
+   "group": "bands",
+   "value": 7,
+   "source": "Band.<init>(IIFLjava/lang/String;ZZII)V, array/eq_param_type_modes"
+  },
+  {
+   "name": "gain range EQ band",
+   "group": "bands",
+   "value": 15,
+   "unit": "dB",
+   "source": "Band.\u0443(F)V divides by 15.0; Band.\u0410()F"
+  },
+  {
+   "name": "bass tone max gain",
+   "group": "tone",
+   "value": 22.5,
+   "unit": "dB",
+   "source": "Band.\u0410()F constant 22.5"
+  },
+  {
+   "name": "treble tone max gain",
+   "group": "tone",
+   "value": 15,
+   "unit": "dB",
+   "source": "Band.\u0410()F constant 15.0"
+  },
+  {
+   "name": "frequency min",
+   "group": "bands",
+   "value": 1,
+   "unit": "Hz",
+   "source": "Band.y(I)Z"
+  },
+  {
+   "name": "frequency max",
+   "group": "bands",
+   "value": 24000,
+   "unit": "Hz",
+   "source": "Band.y(I)Z"
+  },
+  {
+   "name": "Q min",
+   "group": "bands",
+   "value": 0.1,
+   "source": "Band.H(F)Z"
+  },
+  {
+   "name": "Q max",
+   "group": "bands",
+   "value": 12.0,
+   "source": "Band.H(F)Z"
+  },
+  {
+   "name": "default parametric Q",
+   "group": "bands",
+   "value": 0.707107,
+   "source": "hb.e0 (APO parser)"
+  },
+  {
+   "name": "max parametric bands",
+   "group": "bands",
+   "value": 64,
+   "source": "hb.e0"
+  },
+  {
+   "name": "peaking/shelf A exponent",
+   "group": "dsp",
+   "value": 0.025,
+   "unit": "gain dB multiplier",
+   "source": "native 0x002591b8 constant @0x00114e08"
+  },
+  {
+   "name": "APO band pass gain exponent",
+   "group": "dsp",
+   "value": 0.05,
+   "unit": "gain dB multiplier",
+   "source": "native 0x002591b8 constant @0x00114c18"
+  },
+  {
+   "name": "magnitude floor",
+   "group": "dsp",
+   "value": 1e-06,
+   "source": "native 0x00258bac constant @0x00114c40"
+  },
+  {
+   "name": "graph sample rate",
+   "group": "graph",
+   "value": 48000,
+   "unit": "Hz",
+   "source": "FrequencyResponseScroller.\u0420(nq,Band)"
+  },
+  {
+   "name": "graph min frequency",
+   "group": "graph",
+   "value": 20,
+   "unit": "Hz",
+   "source": "FrequencyResponseScroller.\u0420(nq,Band)"
+  },
+  {
+   "name": "graph max frequency",
+   "group": "graph",
+   "value": 24000,
+   "unit": "Hz",
+   "source": "FrequencyResponseScroller.\u0420(nq,Band)"
+  },
+  {
+   "name": "graph range",
+   "group": "graph",
+   "value": 15,
+   "unit": "dB",
+   "source": "FrequencyResponseScroller.\u0420: height/30 per dB"
+  },
+  {
+   "name": "bass default frequency",
+   "group": "tone",
+   "value": 90,
+   "unit": "Hz",
+   "source": "hf.X()I"
+  },
+  {
+   "name": "bass default Q",
+   "group": "tone",
+   "value": 0.8,
+   "source": "hf.x()F"
+  },
+  {
+   "name": "treble default frequency",
+   "group": "tone",
+   "value": 10000,
+   "unit": "Hz",
+   "source": "hf.y()I"
+  },
+  {
+   "name": "treble default Q",
+   "group": "tone",
+   "value": 0.6,
+   "source": "hf.\u0443()F"
+  },
+  {
+   "name": "bass frequency min",
+   "group": "tone",
+   "value": 20,
+   "unit": "Hz",
+   "source": "tf def near \"_bassFreq\""
+  },
+  {
+   "name": "bass frequency max",
+   "group": "tone",
+   "value": 250,
+   "unit": "Hz",
+   "source": "tf def near \"_bassFreq\""
+  },
+  {
+   "name": "treble frequency min",
+   "group": "tone",
+   "value": 5000,
+   "unit": "Hz",
+   "source": "tf def near \"_trebleFreq\""
+  },
+  {
+   "name": "treble frequency max",
+   "group": "tone",
+   "value": 15000,
+   "unit": "Hz",
+   "source": "tf def near \"_trebleFreq\""
+  },
+  {
+   "name": "tone Q max",
+   "group": "tone",
+   "value": 2.0,
+   "source": "tf def near \"_bassQ\""
+  },
+  {
+   "name": "default graphic bands",
+   "group": "graphic",
+   "value": 10,
+   "source": "res/xml/peq_equ_bands.xml equ_bands_num"
+  },
+  {
+   "name": "graphic band options",
+   "group": "graphic",
+   "value": "5,10,12,15,16,24,31,32",
+   "source": "array/pref_peq_equ_bands"
+  },
+  {
+   "name": "custom bands min",
+   "group": "graphic",
+   "value": 5,
+   "source": "peq_equ_bands.xml equ_custom_bands_num"
+  },
+  {
+   "name": "custom bands max",
+   "group": "graphic",
+   "value": 32,
+   "source": "peq_equ_bands.xml equ_custom_bands_num"
+  },
+  {
+   "name": "custom first frequency default",
+   "group": "graphic",
+   "value": 20,
+   "unit": "Hz",
+   "source": "peq_equ_bands.xml equ_custom_bands_first_fr"
+  },
+  {
+   "name": "custom last frequency default",
+   "group": "graphic",
+   "value": 16000,
+   "unit": "Hz",
+   "source": "peq_equ_bands.xml equ_custom_bands_last_fr"
+  },
+  {
+   "name": "non-ISO graphic band centres",
+   "group": "graphic",
+   "value": "log-spaced 31..16000 Hz",
+   "estimated": true
+  },
+  {
+   "name": "graphic band Q",
+   "group": "graphic",
+   "value": "from band spacing sqrt(r)/(r-1)",
+   "estimated": true
+  },
+  {
+   "name": "envelope overlap formula",
+   "group": "graphic",
+   "value": "sum dB / max(1, sum of shapes)",
+   "estimated": true
+  },
+  {
+   "name": "built-in preset Rock 31Hz",
+   "group": "presets",
+   "value": 5.8500000000000005,
+   "unit": "dB",
+   "source": "kk0.s preset string"
+  },
+  {
+   "name": "built-in preset Phone Speaker preamp",
+   "group": "presets",
+   "value": 1.6,
+   "unit": "linear",
+   "source": "kk0.s preset string"
+  },
+  {
+   "name": "Punchy Bass",
+   "group": "presets",
+   "value": "LP 142 Hz +10.5 dB Q 1.99",
+   "source": "kk0.s"
+  },
+  {
+   "name": "Clarity",
+   "group": "presets",
+   "value": "HP 3350 Hz +6 dB Q 1.25",
+   "source": "kk0.s"
+  },
+  {
+   "name": "Soft Bass parametric",
+   "group": "presets",
+   "value": "Low Shelf 131 Hz +6.3 dB Q 0.97",
+   "source": "kk0.s"
+  },
+  {
+   "name": "Voice preset bands",
+   "group": "presets",
+   "value": "peak 200 Hz -3 dB, peak 2500 Hz +5 dB",
+   "estimated": true
+  },
+  {
+   "name": "DynamicsProcessing priority",
+   "group": "engine",
+   "value": 1337,
+   "source": "pd0.\u0440 -> tc0(1337,...)"
+  },
+  {
+   "name": "EQ bands increased accuracy",
+   "group": "engine",
+   "value": 300,
+   "source": "n80.B(Context)V"
+  },
+  {
+   "name": "EQ bands normal",
+   "group": "engine",
+   "value": 128,
+   "estimated": true
+  },
+  {
+   "name": "block size default",
+   "group": "engine",
+   "value": 10,
+   "unit": "ms",
+   "estimated": true
+  },
+  {
+   "name": "limiter attack",
+   "group": "engine",
+   "value": 1e-06,
+   "unit": "ms",
+   "source": "qd0.<init>()V Limiter ctor"
+  },
+  {
+   "name": "limiter release",
+   "group": "engine",
+   "value": 75,
+   "unit": "ms",
+   "source": "qd0.<init>()V Limiter ctor"
+  },
+  {
+   "name": "limiter ratio",
+   "group": "engine",
+   "value": 10,
+   "estimated": true
+  },
+  {
+   "name": "limiter threshold default",
+   "group": "engine",
+   "value": 0,
+   "unit": "dB",
+   "estimated": true
+  },
+  {
+   "name": "compressor attack default",
+   "group": "engine",
+   "value": 1,
+   "unit": "ms",
+   "source": "tc0.<init> MbcBand ctor"
+  },
+  {
+   "name": "compressor release default",
+   "group": "engine",
+   "value": 60,
+   "unit": "ms",
+   "source": "tc0.<init> MbcBand ctor"
+  },
+  {
+   "name": "compressor threshold default",
+   "group": "engine",
+   "value": -20,
+   "unit": "dB",
+   "estimated": true
+  },
+  {
+   "name": "compressor ratio default",
+   "group": "engine",
+   "value": 4,
+   "estimated": true
+  },
+  {
+   "name": "visualizer capture size",
+   "group": "vis",
+   "value": 1024,
+   "source": "pd0.\u0440 Visualizer.setCaptureSize"
+  },
+  {
+   "name": "reverb presets",
+   "group": "reverb",
+   "value": "Auditorium,Great Hall,Small Room,Echo,Light Reverb,Scene,Stadium,Studio",
+   "source": "array/reverb_preset_labels"
+  },
+  {
+   "name": "reverb preset values",
+   "group": "reverb",
+   "value": "see ReverbPresets",
+   "estimated": true
+  },
+  {
+   "name": "balance law",
+   "group": "volume",
+   "value": "20*log10(1-|b|) on the opposite side",
+   "estimated": true
+  }
+ ]
+}

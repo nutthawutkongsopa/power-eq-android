@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="12dp">
+    <TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFFFF" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/widget_state" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FF22C3E6" android:textSize="12sp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:layout_marginTop="6dp">
+        <Button android:id="@+id/widget_toggle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textSize="12sp"/>
+        <Button android:id="@+id/widget_next" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textSize="12sp" android:text="@string/next_preset"/>
+    </LinearLayout>
+</LinearLayout>

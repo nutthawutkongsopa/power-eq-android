@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Open EQ</string>
+    <string name="notif_channel">Equalizer</string>
+    <string name="state_on">Equalizer on</string>
+    <string name="state_off">Equalizer off</string>
+    <string name="turn_on">Turn on</string>
+    <string name="turn_off">Turn off</string>
+    <string name="next_preset">Next preset</string>
+    <string name="stop">Stop</string>
+    <string name="widget_desc">Equalizer on/off and preset</string>
+</resources>
