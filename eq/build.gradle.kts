@@ -16,10 +16,21 @@ android {
         versionName = "1.0"
     }
 
+    // Release key lives outside the repo: POWEREQ_* in ~/.gradle/gradle.properties. Without it the
+    // release build falls back to the debug key (fine locally, but phones won't accept it as an update).
+    val prop = { name: String -> providers.gradleProperty(name).orNull }
+    signingConfigs {
+        if (prop("POWEREQ_STORE_FILE") != null) create("release") {
+            storeFile = file(prop("POWEREQ_STORE_FILE")!!)
+            storePassword = prop("POWEREQ_STORE_PASSWORD")
+            keyAlias = prop("POWEREQ_KEY_ALIAS")
+            keyPassword = prop("POWEREQ_KEY_PASSWORD")
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

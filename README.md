@@ -2,6 +2,9 @@
 
 A free system-wide equalizer for Android (Kotlin + Jetpack Compose). It works with music players that announce their audio sessions, and has a global mode for the whole output. Every feature is unlocked; there is no premium tier.
 
+## Install
+Download `power-eq-<version>.apk` from the [latest release](https://github.com/nutthawutkongsopa/power-eq-android/releases/latest) and open it on the phone; allow installing from that app when Android asks. Needs Android 9 or newer. Updates install over the previous version, because releases are signed with the same key.
+
 ## Features
 - **Graphic equalizer**: 5 / 10 / 12 / 15 / 16 / 24 / 31 / 32 bands, or custom bands (5–32, with your own first and last frequency), ±15 dB.
 - **Parametric equalizer**: up to 64 bands. Each band has a type (Low/High Pass, Band Pass, Peaking, Low/High Shelf, APO Band Pass), frequency, gain, Q and channel (L+R / L / R). You can drag bands on the graph.
@@ -20,6 +23,7 @@ A free system-wide equalizer for Android (Kotlin + Jetpack Compose). It works wi
 Requires the Android SDK (platform 35) and JDK 17.
 ```
 ./gradlew assembleDebug        # app: eq/build/outputs/apk/debug/eq-debug.apk
+./gradlew assembleRelease      # eq/build/outputs/apk/release/eq-release.apk (signed with POWEREQ_* from ~/.gradle/gradle.properties, else the debug key)
 ./gradlew testDebugUnitTest    # DSP + import tests
 ```
 
