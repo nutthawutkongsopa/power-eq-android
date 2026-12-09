@@ -213,18 +213,6 @@
    "source": "peq_equ_bands.xml equ_custom_bands_last_fr"
   },
   {
-   "name": "non-ISO graphic band centres",
-   "group": "graphic",
-   "value": "log-spaced 31..16000 Hz",
-   "estimated": true
-  },
-  {
-   "name": "graphic band Q",
-   "group": "graphic",
-   "value": "from band spacing sqrt(r)/(r-1)",
-   "estimated": true
-  },
-  {
    "name": "envelope overlap formula",
    "group": "graphic",
    "value": "sum dB / max(1, sum of shapes)",
@@ -429,6 +417,42 @@
    "group": "presets",
    "value": "BP 1500Hz +9 Q0.72; LS 200Hz -3.8 Q1.01; HS 12000Hz -5.4 Q0.6",
    "source": "hm0.invoke case 0"
+  },
+  {
+   "name": "graphic band type",
+   "group": "graphic",
+   "value": "band pass (type 2)",
+   "source": "hf.\u0410(IIIZ)"
+  },
+  {
+   "name": "graphic band Q at 5 bands",
+   "group": "graphic",
+   "value": 1.0841,
+   "source": "hf.\u0410(IIIZ)"
+  },
+  {
+   "name": "graphic band Q at 32 bands",
+   "group": "graphic",
+   "value": 3.33,
+   "source": "hf.\u0410(IIIZ)"
+  },
+  {
+   "name": "10-band range",
+   "group": "graphic",
+   "value": "31..16000 Hz",
+   "source": "hf.\u0410(IIIZ)"
+  },
+  {
+   "name": "5-9 band range",
+   "group": "graphic",
+   "value": "60..14000 Hz",
+   "source": "hf.\u0410(IIIZ)"
+  },
+  {
+   "name": "31-32 band range",
+   "group": "graphic",
+   "value": "15.874..20000 Hz",
+   "source": "hf.\u0410(IIIZ)"
   }
  ]
 }

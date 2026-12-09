@@ -161,7 +161,7 @@ private fun toggleMode(s: EqSettings) {
         val q = GraphicLayout.qFor(layout)
         val gains = GraphicLayout.gainsOn(s.current, layout)
         EqStore.editCurrent { p ->
-            p.copy(parametric = true, bands = layout.mapIndexed { i, f -> EqBand(FilterType.PEAKING, f.roundToInt(), q, gains[i]) })
+            p.copy(parametric = true, bands = layout.mapIndexed { i, f -> EqBand(FilterType.BAND_PASS, f.roundToInt(), q, gains[i]) })
         }
     }
 }

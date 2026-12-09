@@ -55,9 +55,9 @@ w0 = 2π·f/rate (f limited below rate/2), α = sin(w0)/(2Q), cookbook biquads n
 ## Graphic equalizer layout — `res/xml/peq_equ_bands.xml`, `array/pref_peq_equ_bands`
 - Band counts: 5, 10 (ISO), 12, 15 (ISO), 16, 24, 31 (ISO), 32. Default 10.
 - Custom bands: count 5..32 (default 10), first frequency 5..200 Hz (default 20), last frequency 14..20 kHz in 500 Hz steps (default 16 kHz).
-- The 10-band centres 31, 62, 125, 250, 500, 1K, 2K, 4K, 8K, 16K are the keys of the built-in preset strings.
-- 15/31-band centres: the ISO 2/3- and 1/3-octave series (standard; the "ISO" label is from the app).
-- **Estimated:** the 5/12/16/24/32-band centres (log-spaced 31 Hz .. 16 kHz) and the graphic band Q (from the band spacing).
+- Band layout formula (`hf.А(IIIZ)[Band`): n = clamp(count, 5, 32). First/last frequency by count: n < 10 → 60 / 14000 Hz; n < 12 → 31 / 16000; n < 15 → 29.5 / 16000; n < 24 → 25 / 16000; n < 31 → 25 / 20000; otherwise 15.874 / 20000. Custom bands clamp first to 5..400 Hz and last to 10..24 kHz. Centre i = round(10^(log10 first + (log10 last − log10 first)·i/(n−1))).
+- Graphic bands are **Band Pass** (type 2) filters, so each band adds gain × |H(f)|. Q = 1.0841 + (3.33 − 1.0841)·(n − 5)/27 (from `Utils.H` (normalise) and `Utils.p` → `qz0.A` (lerp)).
+- The 10-band centres 31, 62, 125 … 16K are also the keys of the built-in preset strings; they are interpolated onto whatever layout is active.
 - Overlap modes `array/pref_eq_overlap_entries`: Envelope, Cascade. Cascade sums the bands. Envelope avoids spikes. AutoEq parametric presets always use Cascade (string `pref_autoeq_cascade_hint`). **Estimated:** the exact Envelope formula (here: summed dB divided by the summed overlap of the band shapes when that sum is above 1).
 
 ## Built-in presets — `kk0.s(Context, SQLiteDatabase, Z)V`

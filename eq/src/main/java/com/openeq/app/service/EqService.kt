@@ -42,6 +42,7 @@ class EqService : Service() {
     private lateinit var watcher: DeviceWatcher
     private lateinit var am: AudioManager
     private val playerSessions = LinkedHashMap<Int, String>()
+    private var lastShown: Triple<String, Boolean, Boolean>? = null
 
     private val sessionReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) = handleSessionIntent(i)
@@ -81,9 +82,15 @@ class EqService : Service() {
     private fun onSettings(s: EqSettings) {
         syncSessions(s)
         engine.apply(s)
-        getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(s))
-        EqWidgetProvider.updateAll(this)
-        runCatching { TileService.requestListeningState(this, ComponentName(this, EqTileService::class.java)) }
+        // Only refresh the notification, widget and tile when what they show changes,
+        // not on every slider movement (that would flood the phone's system UI).
+        val shown = Triple(s.current.name + "|" + EqStore.activeDevice.value.label, s.enabled, s.modified)
+        if (shown != lastShown) {
+            lastShown = shown
+            getSystemService(NotificationManager::class.java).notify(NOTIF_ID, buildNotification(s))
+            EqWidgetProvider.updateAll(this)
+            runCatching { TileService.requestListeningState(this, ComponentName(this, EqTileService::class.java)) }
+        }
         val canVis = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (s.visualizer && canVis && s.enabled) Spectrum.start(0) else Spectrum.stop()
     }

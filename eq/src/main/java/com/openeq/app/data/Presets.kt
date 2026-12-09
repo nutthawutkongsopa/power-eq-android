@@ -23,22 +23,35 @@ object GraphicLayout {
         return List(n) { exp(a + (b - a) * it / (n - 1)).toFloat() }
     }
 
-    fun freqs(s: EqSettings): List<Float> {
-        if (s.customBands) return logSpaced(s.customBandsNum.coerceIn(5, 32), s.customFirstHz.toFloat(), s.customLastHz.toFloat())
-        return when (s.graphicBandCount) {
-            10 -> TEN.toList()
-            15 -> ISO15.toList()
-            31 -> ISO31.toList()
-            else -> logSpaced(s.graphicBandCount.coerceIn(5, 32), 31f, 16000f)
-        }
+    /**
+     * Graphic band layout, as the original computes it (hf.А(IIIZ)): first/last frequency per band
+     * count, log-spaced centres rounded to whole Hz.
+     */
+    fun range(n: Int): Pair<Float, Float> = when {
+        n < 10 -> 60f to 14000f
+        n < 12 -> 31f to 16000f
+        n < 15 -> 29.5f to 16000f
+        n < 24 -> 25f to 16000f
+        n < 31 -> 25f to 20000f
+        else -> 15.874f to 20000f
     }
 
-    /** Q of a graphic band from the spacing to its neighbours (estimated rule). */
-    fun qFor(freqs: List<Float>): Float {
-        if (freqs.size < 2) return 1.41f
-        val r = (freqs.last() / freqs.first()).toDouble().pow(1.0 / (freqs.size - 1))
-        return (sqrt(r) / (r - 1)).toFloat().coerceIn(0.5f, 6f)
+    fun layout(n0: Int, first: Float, last: Float): List<Float> {
+        val n = n0.coerceIn(5, 32)
+        val lf = kotlin.math.log10(first.toDouble()); val ll = kotlin.math.log10(last.toDouble())
+        return List(n) { i -> Math.round(10.0.pow(lf + (ll - lf) * i / (n - 1))).toFloat() }
     }
+
+    fun freqs(s: EqSettings): List<Float> {
+        if (s.customBands) return layout(s.customBandsNum, s.customFirstHz.toFloat().coerceIn(5f, 400f), s.customLastHz.toFloat().coerceIn(10000f, 24000f))
+        val (f, l) = range(s.graphicBandCount)
+        return layout(s.graphicBandCount, f, l)
+    }
+
+    /** Graphic band Q grows with the band count: 1.0841 at 5 bands .. 3.33 at 32 bands (hf.А). */
+    fun qForCount(n: Int): Float = 1.0841f + (3.33f - 1.0841f) * ((n.coerceIn(5, 32) - 5) / 27f)
+
+    fun qFor(freqs: List<Float>): Float = qForCount(freqs.size)
 
     /** Linear interpolation in log-frequency of (fs, gs) at f. */
     fun interp(fs: List<Float>, gs: List<Float>, f: Float): Float {

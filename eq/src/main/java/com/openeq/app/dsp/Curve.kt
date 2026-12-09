@@ -43,16 +43,13 @@ object Curve {
         return out
     }
 
+    /** Graphic bands are Band Pass filters (type 2): dB = gain x |H|, as in the original (hf.А). */
     fun graphicBands(s: EqSettings): List<EvalBand> {
         val fs = s.graphicFreqs()
         val gains = GraphicLayout.gainsOn(s.current, fs)
         val q = GraphicLayout.qFor(fs).toDouble()
         return fs.indices.map { i ->
-            val g = gains[i].toDouble()
-            // Flat bands still take part in the envelope: evaluate their shape with a tiny gain.
-            val flat = abs(g) < 1e-3
-            val shapeGain = if (flat) 1.0 else g
-            EvalBand(Biquad.coefs(FilterType.PEAKING, fs[i].toDouble(), q, shapeGain, RATE), shapeGain, FilterType.PEAKING, silent = flat)
+            EvalBand(Biquad.coefs(FilterType.BAND_PASS, fs[i].toDouble(), q, 0.0, RATE), gains[i].toDouble(), FilterType.BAND_PASS)
         }
     }
 
