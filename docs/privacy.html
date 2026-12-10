@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power EQ Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6em; margin-bottom: .2em; }
+  h2 { font-size: 1.15em; margin-top: 1.6em; }
+  .muted { opacity: .7; }
+</style>
+</head>
+<body>
+<h1>Power EQ Privacy Policy</h1>
+<p class="muted">Applies to the Power EQ Android app (<code>com.powereq.app</code>). Last updated: December 10, 2026.</p>
+
+<h2>Summary</h2>
+<p>Power EQ does not collect, store on any server, or share any personal data. The app has no internet permission, no accounts, no ads and no analytics or crash-reporting SDKs. Everything it does happens on your device.</p>
+
+<h2>Microphone / audio permission (RECORD_AUDIO)</h2>
+<p>Android requires the "record audio" permission for the <code>Visualizer</code> API, which Power EQ uses to draw the live spectrum on the frequency response graph. The app reads the level of the music that is playing, only while the visualizer is on, and only to draw the bars on screen. It never records, saves or sends audio, and it does not use the microphone. You can deny this permission; the equalizer works the same, without the spectrum display.</p>
+
+<h2>Bluetooth permission (BLUETOOTH_CONNECT)</h2>
+<p>Used only to read the name and address of the connected Bluetooth audio device, so a preset can be assigned to that device and loaded automatically. They stay on your device.</p>
+
+<h2>Data stored on your device</h2>
+<p>Your settings, presets and device-to-preset assignments are stored in the app's private storage on your device. Files you import (AutoEq presets) or export (preset backups, <code>ParametricEQ.txt</code>) are read from or written to the location you choose through Android's file picker. If Android device backup is on, the app's settings may be included in your Google backup under your own account, as with any app; Power EQ itself never receives them.</p>
+
+<h2>Sharing</h2>
+<p>Power EQ does not share any data with third parties.</p>
+
+<h2>Children</h2>
+<p>The app does not collect data from anyone, including children.</p>
+
+<h2>Changes</h2>
+<p>If this policy changes, the new version will be published at this address with a new date.</p>
+
+<h2>Contact</h2>
+<p>Questions: open an issue at <a href="https://github.com/nutthawutkongsopa/power-eq-android/issues">github.com/nutthawutkongsopa/power-eq-android/issues</a>.</p>
+</body>
+</html>
