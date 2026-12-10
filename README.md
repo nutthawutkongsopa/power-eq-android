@@ -32,3 +32,6 @@ See [MECHANICS.md](MECHANICS.md) for the filter formulas, ranges and defaults, a
 
 ## Desktop
 A system-wide desktop version for Linux (PipeWire/PulseAudio) and Windows (VB-Cable) lives in [power-eq-desktop](https://github.com/nutthawutkongsopa/power-eq-desktop). It uses the same curve, band layout and processing formulas as this app.
+
+## License
+Apache License 2.0 — see [LICENSE](LICENSE). You may use, modify and redistribute it, including commercially, as long as you keep the [NOTICE](NOTICE) file (credit to the original Power EQ project) and the license, and mark the files you changed.
