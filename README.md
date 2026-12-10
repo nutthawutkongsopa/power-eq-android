@@ -20,7 +20,7 @@ Download `power-eq-<version>.apk` from the [latest release](https://github.com/n
 - **Settings**: increased accuracy, block size, smooth gains near max volume, global mode, value labels (hidden / dB / %), theme and accent colour.
 
 ## Build
-Requires the Android SDK (platform 35) and JDK 17.
+Requires the Android SDK (platform 36) and JDK 17.
 ```
 ./gradlew assembleDebug        # app: eq/build/outputs/apk/debug/eq-debug.apk
 ./gradlew assembleRelease      # eq/build/outputs/apk/release/eq-release.apk (signed with POWEREQ_* from ~/.gradle/gradle.properties, else the debug key)
