@@ -26,7 +26,7 @@ import com.powereq.app.data.Limits
 import kotlin.math.roundToInt
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onPrivacy: () -> Unit) {
     val s by EqStore.settings.collectAsState()
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("Settings", onBack)
@@ -90,7 +90,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Accents.forEachIndexed { i, (n, _) -> ToggleButton(n, s.accent == i, { EqStore.update { it.copy(accent = i) } }) }
             }
             Spacer(Modifier.height(12.dp))
-            Text("Everything is unlocked — there is no premium tier.", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+            TextButton(onClick = onPrivacy) { Text("Privacy policy") }
             Spacer(Modifier.height(24.dp))
         }
     }

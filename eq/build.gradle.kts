@@ -12,8 +12,8 @@ android {
         applicationId = "com.powereq.app"
         minSdk = 28
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.2.1"
     }
 
     // Release key lives outside the repo: POWEREQ_* in ~/.gradle/gradle.properties. Without it the

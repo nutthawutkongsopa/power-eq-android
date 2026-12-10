@@ -27,6 +27,7 @@ import com.powereq.app.ui.DevicesScreen
 import com.powereq.app.ui.MainScreen
 import com.powereq.app.ui.PowerEqTheme
 import com.powereq.app.ui.PresetsScreen
+import com.powereq.app.ui.PrivacyScreen
 import com.powereq.app.ui.SettingsScreen
 
 class PowerEqApp : Application() {
@@ -55,13 +56,14 @@ class MainActivity : ComponentActivity() {
             val s by EqStore.settings.collectAsState()
             PowerEqTheme(s.theme, s.accent) {
                 var screen by rememberSaveable { mutableStateOf("main") }
-                BackHandler(enabled = screen != "main") { screen = "main" }
+                BackHandler(enabled = screen != "main") { screen = if (screen == "privacy") "settings" else "main" }
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     Box(Modifier.safeDrawingPadding()) {
                         when (screen) {
                             "presets" -> PresetsScreen { screen = "main" }
                             "devices" -> DevicesScreen { screen = "main" }
-                            "settings" -> SettingsScreen { screen = "main" }
+                            "settings" -> SettingsScreen(onBack = { screen = "main" }, onPrivacy = { screen = "privacy" })
+                            "privacy" -> PrivacyScreen { screen = "settings" }
                             else -> MainScreen(
                                 onPresets = { screen = "presets" },
                                 onDevices = { screen = "devices" },
