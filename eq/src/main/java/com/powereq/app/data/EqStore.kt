@@ -100,25 +100,22 @@ object EqStore {
         runCatching { presetsFile.writeText(JSONArray(list.map { it.toJson() }).toString()) }
     }
 
-    fun saveCurrentAs(name: String): Preset {
+    /** Same name as a user preset overwrites it (keeping its id, so device bindings stay); built-in/AutoEq names get " (my)". */
+    fun saveCurrentAs(input: String): Preset {
         val s = _settings.value
         val base = s.current
-        val p = if (base.parametric) base.copy(id = PresetIo.newId(), name = name, kind = PresetKind.USER)
+        var name = input.trim()
+        if (allPresets().any { it.kind != PresetKind.USER && it.name == name }) name += " (my)"
+        val old = _saved.value.firstOrNull { it.kind == PresetKind.USER && it.name == name }
+        val id = old?.id ?: PresetIo.newId()
+        val p = if (base.parametric) base.copy(id = id, name = name, kind = PresetKind.USER)
         else {
             val layout = s.graphicFreqs()
-            base.copy(id = PresetIo.newId(), name = name, kind = PresetKind.USER, graphicFreqs = layout, graphicGains = GraphicLayout.gainsOn(base, layout))
+            base.copy(id = id, name = name, kind = PresetKind.USER, graphicFreqs = layout, graphicGains = GraphicLayout.gainsOn(base, layout))
         }
-        savePresets(_saved.value + p)
+        savePresets(if (old != null) _saved.value.map { if (it.id == id) p else it } else _saved.value + p)
         update { it.copy(presetId = p.id, current = p, modified = false) }
         return p
-    }
-
-    /** Overwrite the selected user preset with the working copy. */
-    fun saveCurrent() {
-        val s = _settings.value
-        if (_saved.value.none { it.id == s.current.id && it.kind == PresetKind.USER }) return
-        savePresets(_saved.value.map { if (it.id == s.current.id) s.current else it })
-        update { it.copy(modified = false) }
     }
 
     fun newParametric(name: String) {

@@ -3,19 +3,21 @@ package com.powereq.app.ui
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.powereq.app.audio.DeviceWatcher
 import com.powereq.app.data.EqStore
+import com.powereq.app.data.PresetKind
 
 /** Per-output presets: the bound preset loads automatically when that output becomes active. */
 @Composable
@@ -85,14 +88,29 @@ private fun DeviceRow(key: String, label: String, active: Boolean, presetId: Lon
             Text(label, fontSize = 15.sp, color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground)
             Text(preset?.name ?: "No preset assigned", fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f))
         }
-        Box {
-            TextButton(onClick = { menu = true }) { Text("Change") }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text("None") }, onClick = { menu = false; EqStore.bind(key, null) })
-                EqStore.allPresets().take(200).forEach { p ->
-                    DropdownMenuItem(text = { Text(p.name) }, onClick = { menu = false; EqStore.bind(key, p.id); if (active) EqStore.selectPreset(p) })
+        TextButton(onClick = { menu = true }) { Text("Change") }
+    }
+    if (menu) {
+        // Dialog + LazyColumn: a DropdownMenu with thousands of AutoEq entries overflowed and hid user presets.
+        val presets = remember { EqStore.allPresets().sortedBy { it.kind != PresetKind.USER } }
+        AlertDialog(
+            onDismissRequest = { menu = false },
+            title = { Text("Preset for $label") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 420.dp)) {
+                    item { PickRow("None") { menu = false; EqStore.bind(key, null) } }
+                    items(presets, key = { it.id }) { p ->
+                        PickRow(p.name, p.id == presetId) { menu = false; EqStore.bind(key, p.id); if (active) EqStore.selectPreset(p) }
+                    }
                 }
-            }
-        }
+            },
+            confirmButton = { TextButton(onClick = { menu = false }) { Text("Cancel") } },
+        )
     }
 }
+
+@Composable
+private fun PickRow(name: String, selected: Boolean = false, onClick: () -> Unit) =
+    Text(name, Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), fontSize = 15.sp,
+        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)

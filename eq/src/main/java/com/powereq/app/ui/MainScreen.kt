@@ -78,6 +78,7 @@ fun MainScreen(onPresets: () -> Unit, onDevices: () -> Unit, onSettings: () -> U
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var askName by remember { mutableStateOf(false) }
+    var askReset by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         // top bar
@@ -91,11 +92,8 @@ fun MainScreen(onPresets: () -> Unit, onDevices: () -> Unit, onSettings: () -> U
                 val att = if (s.globalMode) "global" else "${attached.size} player(s)"
                 Text("$mode · ${device.label} · $att", fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f), maxLines = 1)
             }
-            IconButton(onClick = {
-                val isUser = s.current.kind == PresetKind.USER && EqStore.saved.value.any { it.id == s.current.id }
-                if (isUser) EqStore.saveCurrent() else askName = true
-            }) { Icon(Icons.Filled.Save, "Save preset") }
-            IconButton(onClick = { EqStore.resetGains() }) { Icon(Icons.Filled.RestartAlt, "Reset gains") }
+            IconButton(onClick = { askName = true }) { Icon(Icons.Filled.Save, "Save preset") }
+            IconButton(onClick = { askReset = true }) { Icon(Icons.Filled.RestartAlt, "Reset gains") }
             IconButton(onClick = onDevices) { Icon(Icons.Filled.Headphones, "Devices") }
             IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, "Settings") }
         }
@@ -120,8 +118,15 @@ fun MainScreen(onPresets: () -> Unit, onDevices: () -> Unit, onSettings: () -> U
         }
     }
 
-    if (askName) NameDialog("Save preset", s.current.name.let { if (s.current.kind == PresetKind.USER) it else "$it (my)" },
+    if (askName) NameDialog("Save preset", s.current.name.let { n -> if (EqStore.saved.value.any { it.id == s.current.id && it.kind == PresetKind.USER }) n else "$n (my)" },
         onDismiss = { askName = false }) { EqStore.saveCurrentAs(it); askName = false }
+    if (askReset) AlertDialog(
+        onDismissRequest = { askReset = false },
+        title = { Text("Reset gains?") },
+        text = { Text("Band gains, bass, treble and preamp of \"${s.current.name}\" go back to 0 dB.") },
+        confirmButton = { TextButton(onClick = { EqStore.resetGains(); askReset = false }) { Text("Reset") } },
+        dismissButton = { TextButton(onClick = { askReset = false }) { Text("Cancel") } },
+    )
 }
 
 @Composable
