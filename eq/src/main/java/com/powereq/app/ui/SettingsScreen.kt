@@ -1,6 +1,11 @@
 package com.powereq.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +33,8 @@ import kotlin.math.roundToInt
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onPrivacy: () -> Unit) {
     val s by EqStore.settings.collectAsState()
+    var toneDialog by remember { mutableStateOf(false) }
+    if (toneDialog) ToneDialog(s) { toneDialog = false }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         TopBar("Settings", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -55,15 +62,11 @@ fun SettingsScreen(onBack: () -> Unit, onPrivacy: () -> Unit) {
                 fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f))
 
             SectionTitle("Tone")
-            SliderRow("Bass frequency", s.bassFreq, Limits.BASS_FREQ_MIN..Limits.BASS_FREQ_MAX, "${s.bassFreq.roundToInt()} Hz",
-                { v -> EqStore.update { it.copy(bassFreq = v.roundToInt().toFloat()) } })
-            SliderRow("Bass Q", s.bassQ, Limits.TONE_Q_MIN..Limits.TONE_Q_MAX, "%.2f".format(s.bassQ), { v -> EqStore.update { it.copy(bassQ = v) } })
-            SliderRow("Treble frequency", s.trebleFreq, Limits.TREBLE_FREQ_MIN..Limits.TREBLE_FREQ_MAX, "${s.trebleFreq.roundToInt()} Hz",
-                { v -> EqStore.update { it.copy(trebleFreq = (v / 100).roundToInt() * 100f) } })
-            SliderRow("Treble Q", s.trebleQ, Limits.TONE_Q_MIN..Limits.TONE_Q_MAX, "%.2f".format(s.trebleQ), { v -> EqStore.update { it.copy(trebleQ = v) } })
-            TextButton(onClick = {
-                EqStore.update { it.copy(bassFreq = Limits.BASS_FREQ_DEF, bassQ = Limits.BASS_Q_DEF, trebleFreq = Limits.TREBLE_FREQ_DEF, trebleQ = Limits.TREBLE_Q_DEF) }
-            }) { Text("Restore defaults") }
+            Column(Modifier.fillMaxWidth().clickable { toneDialog = true }.padding(vertical = 8.dp)) {
+                Text("Bass & treble filters", fontSize = 14.sp)
+                Text("Bass ${s.bassFreq.roundToInt()} Hz · Q %.2f   Treble ${s.trebleFreq.roundToInt()} Hz · Q %.2f".format(s.bassQ, s.trebleQ),
+                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .6f))
+            }
 
             SectionTitle("Engine")
             SwitchRow("Increased accuracy", s.increasedAccuracy, "Uses more bands to improve frequency-response accuracy") { v -> EqStore.update { it.copy(increasedAccuracy = v) } }
@@ -101,4 +104,28 @@ private fun OverlapPicker(value: Int, onChange: (Int) -> Unit) {
     Row(Modifier.padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf("Envelope", "Cascade").forEachIndexed { i, n -> ToggleButton(n, value == i, { onChange(i) }) }
     }
+}
+
+@Composable
+private fun ToneDialog(s: com.powereq.app.data.EqSettings, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Tone") },
+        text = {
+            Column {
+                SliderRow("Bass frequency", s.bassFreq, Limits.BASS_FREQ_MIN..Limits.BASS_FREQ_MAX, "${s.bassFreq.roundToInt()} Hz",
+                    { v -> EqStore.update { it.copy(bassFreq = v.roundToInt().toFloat()) } })
+                SliderRow("Bass Q", s.bassQ, Limits.TONE_Q_MIN..Limits.TONE_Q_MAX, "%.2f".format(s.bassQ), { v -> EqStore.update { it.copy(bassQ = v) } })
+                SliderRow("Treble frequency", s.trebleFreq, Limits.TREBLE_FREQ_MIN..Limits.TREBLE_FREQ_MAX, "${s.trebleFreq.roundToInt()} Hz",
+                    { v -> EqStore.update { it.copy(trebleFreq = (v / 100).roundToInt() * 100f) } })
+                SliderRow("Treble Q", s.trebleQ, Limits.TONE_Q_MIN..Limits.TONE_Q_MAX, "%.2f".format(s.trebleQ), { v -> EqStore.update { it.copy(trebleQ = v) } })
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                EqStore.update { it.copy(bassFreq = Limits.BASS_FREQ_DEF, bassQ = Limits.BASS_Q_DEF, trebleFreq = Limits.TREBLE_FREQ_DEF, trebleQ = Limits.TREBLE_Q_DEF) }
+            }) { Text("Restore defaults") }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+    )
 }

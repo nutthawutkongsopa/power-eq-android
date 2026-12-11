@@ -237,35 +237,37 @@ private fun ParametricEditor(s: EqSettings, selected: Int, onSelect: (Int) -> Un
 @Composable
 private fun VolumeTab(s: EqSettings) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-        SectionTitle("Preamp & balance")
-        SliderRow("Preamp", s.current.preampDb, -15f..15f, "%+.1f dB".format(s.current.preampDb),
-            { v -> EqStore.editCurrent { it.copy(preampDb = (v * 10).roundToInt() / 10f) } })
-        val bal = s.balance
-        SliderRow("Balance", bal, -1f..1f, when { bal < -0.01f -> "L ${(-bal * 100).roundToInt()}%"; bal > 0.01f -> "R ${(bal * 100).roundToInt()}%"; else -> "Center" },
-            { v -> EqStore.update { it.copy(balance = if (kotlin.math.abs(v) < 0.03f) 0f else v) } })
-
-        SectionTitle("Limiter")
-        SwitchRow("Limiter", s.limiterEnabled) { v -> EqStore.update { it.copy(limiterEnabled = v) } }
-        SliderRow("Threshold", s.limiterThresholdDb, -30f..0f, "%.1f dB".format(s.limiterThresholdDb),
-            { v -> EqStore.update { it.copy(limiterThresholdDb = v) } }, enabled = s.limiterEnabled)
-        SliderRow("Release", s.limiterReleaseMs, 1f..500f, "${s.limiterReleaseMs.roundToInt()} ms",
-            { v -> EqStore.update { it.copy(limiterReleaseMs = v) } }, enabled = s.limiterEnabled)
-
-        SectionTitle("Compressor")
-        SwitchRow("Dynamic range compression", s.compressorEnabled) { v -> EqStore.update { it.copy(compressorEnabled = v) } }
+        Section("Preamp & balance") {
+            SliderRow("Preamp", s.current.preampDb, -15f..15f, "%+.1f dB".format(s.current.preampDb),
+                { v -> EqStore.editCurrent { it.copy(preampDb = (v * 10).roundToInt() / 10f) } })
+            val bal = s.balance
+            SliderRow("Balance", bal, -1f..1f, when { bal < -0.01f -> "L ${(-bal * 100).roundToInt()}%"; bal > 0.01f -> "R ${(bal * 100).roundToInt()}%"; else -> "Center" },
+                { v -> EqStore.update { it.copy(balance = if (kotlin.math.abs(v) < 0.03f) 0f else v) } })
+        }
+        Section("Limiter", s.limiterEnabled, { v -> EqStore.update { it.copy(limiterEnabled = v) } }) {
+            SliderRow("Threshold", s.limiterThresholdDb, -30f..0f, "%.1f dB".format(s.limiterThresholdDb),
+                { v -> EqStore.update { it.copy(limiterThresholdDb = v) } }, enabled = s.limiterEnabled)
+            SliderRow("Release", s.limiterReleaseMs, 1f..500f, "${s.limiterReleaseMs.roundToInt()} ms",
+                { v -> EqStore.update { it.copy(limiterReleaseMs = v) } }, enabled = s.limiterEnabled)
+        }
         val e = s.compressorEnabled
-        SliderRow("Threshold", s.comprThresholdDb, -90f..0f, "%.1f dB".format(s.comprThresholdDb), { v -> EqStore.update { it.copy(comprThresholdDb = v) } }, enabled = e)
-        SliderRow("Ratio", s.comprRatio, 1f..10f, "%.1f:1".format(s.comprRatio), { v -> EqStore.update { it.copy(comprRatio = v) } }, enabled = e)
-        SliderRow("Attack", s.comprAttackMs, 1f..120f, "%.1f ms".format(s.comprAttackMs), { v -> EqStore.update { it.copy(comprAttackMs = v) } }, enabled = e)
-        SliderRow("Release", s.comprReleaseMs, 1f..500f, "${s.comprReleaseMs.roundToInt()} ms", { v -> EqStore.update { it.copy(comprReleaseMs = v) } }, enabled = e)
-        SliderRow("Knee", s.comprKneeDb, 0f..20f, "%.1f dB".format(s.comprKneeDb), { v -> EqStore.update { it.copy(comprKneeDb = v) } }, enabled = e)
-        SliderRow("Expand Ratio", s.comprExpandRatio, 1f..10f, "%.1f:1".format(s.comprExpandRatio), { v -> EqStore.update { it.copy(comprExpandRatio = v) } }, enabled = e)
-        SliderRow("Noise Gate", s.comprNoiseGateDb, -90f..0f, "%.0f dB".format(s.comprNoiseGateDb), { v -> EqStore.update { it.copy(comprNoiseGateDb = v) } }, enabled = e)
-        SliderRow("Pre-gain", s.comprPreGainDb, 0f..45f, "%.1f dB".format(s.comprPreGainDb), { v -> EqStore.update { it.copy(comprPreGainDb = v) } }, enabled = e)
-        SliderRow("Gain", s.comprMakeupDb, 0f..45f, "%.1f dB".format(s.comprMakeupDb), { v -> EqStore.update { it.copy(comprMakeupDb = v) } }, enabled = e)
-        SliderRow("Frequency", s.comprFreqHz, 20f..20000f, "${s.comprFreqHz.roundToInt()} Hz", { v -> EqStore.update { it.copy(comprFreqHz = v.roundToInt().toFloat()) } }, enabled = e)
-        TextButtonRow { EqStore.update { it.copy(comprThresholdDb = -50f, comprRatio = 8.7f, comprAttackMs = 2.5f, comprReleaseMs = 17f, comprKneeDb = 4f,
-            comprMakeupDb = 35f, comprExpandRatio = 1f, comprNoiseGateDb = -90f, comprPreGainDb = 0f, comprFreqHz = 20000f) } }
+        Section("Compressor", e, { v -> EqStore.update { it.copy(compressorEnabled = v) } }) {
+            SubTitle("Dynamics")
+            SliderRow("Threshold", s.comprThresholdDb, -90f..0f, "%.1f dB".format(s.comprThresholdDb), { v -> EqStore.update { it.copy(comprThresholdDb = v) } }, enabled = e)
+            SliderRow("Ratio", s.comprRatio, 1f..10f, "%.1f:1".format(s.comprRatio), { v -> EqStore.update { it.copy(comprRatio = v) } }, enabled = e)
+            SliderRow("Attack", s.comprAttackMs, 1f..120f, "%.1f ms".format(s.comprAttackMs), { v -> EqStore.update { it.copy(comprAttackMs = v) } }, enabled = e)
+            SliderRow("Release", s.comprReleaseMs, 1f..500f, "${s.comprReleaseMs.roundToInt()} ms", { v -> EqStore.update { it.copy(comprReleaseMs = v) } }, enabled = e)
+            SliderRow("Knee", s.comprKneeDb, 0f..20f, "%.1f dB".format(s.comprKneeDb), { v -> EqStore.update { it.copy(comprKneeDb = v) } }, enabled = e)
+            SubTitle("Gate & expander")
+            SliderRow("Expand Ratio", s.comprExpandRatio, 1f..10f, "%.1f:1".format(s.comprExpandRatio), { v -> EqStore.update { it.copy(comprExpandRatio = v) } }, enabled = e)
+            SliderRow("Noise Gate", s.comprNoiseGateDb, -90f..0f, "%.0f dB".format(s.comprNoiseGateDb), { v -> EqStore.update { it.copy(comprNoiseGateDb = v) } }, enabled = e)
+            SubTitle("Gain")
+            SliderRow("Pre-gain", s.comprPreGainDb, 0f..45f, "%.1f dB".format(s.comprPreGainDb), { v -> EqStore.update { it.copy(comprPreGainDb = v) } }, enabled = e)
+            SliderRow("Gain", s.comprMakeupDb, 0f..45f, "%.1f dB".format(s.comprMakeupDb), { v -> EqStore.update { it.copy(comprMakeupDb = v) } }, enabled = e)
+            SliderRow("Frequency", s.comprFreqHz, 20f..20000f, "${s.comprFreqHz.roundToInt()} Hz", { v -> EqStore.update { it.copy(comprFreqHz = v.roundToInt().toFloat()) } }, enabled = e)
+            TextButtonRow { EqStore.update { it.copy(comprThresholdDb = -50f, comprRatio = 8.7f, comprAttackMs = 2.5f, comprReleaseMs = 17f, comprKneeDb = 4f,
+                comprMakeupDb = 35f, comprExpandRatio = 1f, comprNoiseGateDb = -90f, comprPreGainDb = 0f, comprFreqHz = 20000f) } }
+        }
         Spacer(Modifier.height(16.dp))
     }
 }
